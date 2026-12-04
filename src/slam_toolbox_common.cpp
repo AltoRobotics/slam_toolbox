@@ -144,6 +144,13 @@ CallbackReturn SlamToolbox::on_activate(const rclcpp_lifecycle::State &)
 /*****************************************************************************/
 {
   RCLCPP_INFO(get_logger(), "Activating");
+  {
+    // Forget the scan of a previous activation: publishTransformLoop stamps map->odom with it,
+    // and an old stamp makes every TF listener warn TF_OLD_DATA. With an empty header the loop
+    // waits for the first new scan
+    boost::mutex::scoped_lock lock(map_to_odom_mutex_);
+    scan_header = std_msgs::msg::Header();
+  }
   setROSInterfaces();
 
   sst_->on_activate();
